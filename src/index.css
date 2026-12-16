@@ -315,6 +315,89 @@ p {
   font-size: 15px;
 }
 
+.card {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(92, 70, 44, 0.13);
+}
+
+.card-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-sub);
+  font-size: 14px;
+}
+
+/* 6-1. 이름 검색창 */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.search:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(139, 106, 74, 0.15);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* 7-1. 목록 페이지 배치: 왼쪽 목록 + 오른쪽 현황 상자 */
+
+.list-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.list-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: start;
+  gap: 22px;
+}
+
+.list-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.list-count {
+  margin-bottom: 10px;
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .list-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nav {
+    gap: 14px;
+  }
+}
+
 /* 8. 오른쪽 상자 (내 보드게임 현황, 알림) */
 
 .box {
@@ -378,38 +461,15 @@ p {
   }
 }
 
-/* 임시: 홈 화면 부품 미리보기 (5단계에서 삭제) */
+/* 10. 홈 화면 */
 
-.preview {
-  margin-top: 32px;
-  padding: 20px;
-  border: 1px dashed var(--color-wood);
-  border-radius: var(--radius-lg);
-}
-
-.preview-title {
-  margin-bottom: 4px;
-  font-size: 19px;
-}
-
-.preview-label {
-  margin: 20px 0 10px;
-  color: var(--color-sub);
-  font-size: 15px;
-}
-
-.preview-row {
+.home-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+  margin: 20px 0 28px;
 }
 
-.preview-form {
-  max-width: 420px;
-}
-
-.preview-states {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+.home-stats {
+  max-width: 320px;
 }

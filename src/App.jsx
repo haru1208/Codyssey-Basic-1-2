@@ -1,7 +1,6 @@
-import { Routes, Route } from 'react-router'
+import { Navigate, Routes, Route } from 'react-router'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
-import HomePage from './pages/HomePage.jsx'
 import GameListPage from './pages/GameListPage.jsx'
 import GameDetailPage from './pages/GameDetailPage.jsx'
 import GameNewPage from './pages/GameNewPage.jsx'
@@ -13,7 +12,8 @@ function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<HomePage />} />
+        {/* 첫 화면: 사이트 주소(/)로 들어오면 바로 게임 목록으로 보냅니다 */}
+        <Route path="/" element={<Navigate to="/games" replace />} />
         <Route path="/games" element={<GameListPage />} />
         <Route
           path="/games/new"

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Clock, Users } from 'lucide-react'
 import { formatRange } from '../lib/format.js'
 
 // 게임 한 개를 카드 한 장으로 보여 줍니다.
@@ -14,8 +15,14 @@ function GameCard({ game, preview = false }) {
       </div>
 
       <div className="pills">
-        <span className="pill">👥 {formatRange(game.min_players, game.max_players, '명')}</span>
-        <span className="pill">⏱ {formatRange(game.min_time, game.max_time, '분')}</span>
+        <span className="pill">
+          <Users className="pill-icon" aria-hidden="true" />
+          {formatRange(game.min_players, game.max_players, '명')}
+        </span>
+        <span className="pill">
+          <Clock className="pill-icon" aria-hidden="true" />
+          {formatRange(game.min_time, game.max_time, '분')}
+        </span>
       </div>
 
       <div className="card-foot">

@@ -1,13 +1,24 @@
+import { ChessRook, Handshake, House, PartyPopper } from 'lucide-react'
+
 // 여러 파일에서 같이 쓰는 값 모음입니다.
 // 장르를 바꾸려면 이 파일과 Supabase games 표의 규칙(games_genre_valid)을 함께 바꿔야 합니다.
 
 export const GENRES = ['전략', '파티', '협력', '가족']
 
+// 장르별 선 아이콘 (lucide-react 아이콘 부품)
 export const GENRE_ICONS = {
-  전략: '♟',
-  파티: '🎉',
-  협력: '🤝',
-  가족: '🏠',
+  전략: ChessRook,
+  파티: PartyPopper,
+  협력: Handshake,
+  가족: House,
+}
+
+// 장르별 파스텔 동그라미 색 (IconBadge의 tone 값)
+export const GENRE_TONES = {
+  전략: 'blue',
+  파티: 'coral',
+  협력: 'sage',
+  가족: 'honey',
 }
 
 // 필터에서 '전체(거르지 않음)'를 뜻하는 값

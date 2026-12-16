@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Dices } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth.js'
 import { useNotification } from '../hooks/useNotification.js'
 import Toast from './Toast.jsx'
@@ -16,7 +17,7 @@ function Layout() {
     try {
       await signOut()
       notify('로그아웃했습니다.')
-      navigate('/')
+      navigate('/games')
     } catch {
       notify('로그아웃에 실패했습니다. 잠시 후 다시 시도하세요.', 'error')
     }
@@ -28,13 +29,12 @@ function Layout() {
 
       <header className="header">
         <div className="header-inner">
-          <Link to="/" className="logo">
-            <span className="logo-mark">🎲</span>
+          <Link to="/games" className="logo">
+            <Dices className="logo-mark" strokeWidth={1.8} aria-hidden="true" />
             Board Game Cabinet
           </Link>
 
           <nav className="nav">
-            <NavLink to="/" end>홈</NavLink>
             <NavLink to="/games" end>게임 목록</NavLink>
             <NavLink to="/games/new">게임 등록</NavLink>
             {user ? (

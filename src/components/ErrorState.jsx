@@ -1,4 +1,6 @@
+import { CircleAlert } from 'lucide-react'
 import Button from './Button.jsx'
+import IconBadge from './IconBadge.jsx'
 
 // 요청이 실패했을 때 보여 주는 화면
 // message: 실패 안내 문구
@@ -6,7 +8,7 @@ import Button from './Button.jsx'
 function ErrorState({ message = '요청에 실패했습니다. 다시 시도하세요.', onRetry }) {
   return (
     <div className="state state-error" role="alert">
-      <span className="state-icon">⚠️</span>
+      <IconBadge icon={CircleAlert} tone="red" size="lg" />
       <p>{message}</p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>

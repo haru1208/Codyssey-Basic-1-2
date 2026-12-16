@@ -182,3 +182,49 @@ src/
 | 전역 상태 (Context) | ✅ 알림, 로그인 사용자 | `src/contexts/`, `src/hooks/useNotification.js`, `src/hooks/useAuth.js` |
 | 메모이제이션 | ✅ `useMemo`(목록 필터링, Context 값), `useCallback`(알림·로그인 함수) | `GameListPage.jsx`, `NotificationProvider.jsx`, `AuthProvider.jsx` |
 | 인증 + 보호 라우트 | ✅ Supabase Auth 이메일 로그인, 등록·수정 페이지 보호, 손님에게 수정·삭제 버튼 숨김, RLS로 쓰기 권한 제한 | `src/pages/LoginPage.jsx`, `src/components/ProtectedRoute.jsx`, `src/App.jsx` |
+
+## 9. 배포 환경 동작 확인
+
+배포 주소(https://board-game-cabinet.vercel.app/)에서 직접 확인한 결과입니다. (2026-12-16)
+
+### CRUD와 라우팅
+| 번호 | 확인한 동작 | 결과 |
+|---|---|---|
+| 1 | 홈 화면: 현황에 전체 88개 표시 (Supabase 데이터를 읽어 옴 = 환경변수 정상) | ✅ |
+| 2 | 게임 목록: 검색, 장르·인원·시간 필터 | ✅ |
+| 3 | 카드 클릭 → 상세 화면 (`/games/:id`) | ✅ |
+| 4 | 상세 화면에서 새로고침(F5): 404 없이 그대로 표시 (`vercel.json`) | ✅ |
+| 5 | 등록: `테스트 게임` 등록 → 성공 알림 → 상세로 이동 | ✅ |
+| 6 | 수정: 플레이 시간 변경 → 성공 알림 → 바뀐 값 표시 | ✅ |
+| 7 | 삭제: 확인 창 → 성공 알림 → 목록으로 이동, 다시 88개 | ✅ |
+| 8 | 잘못된 주소(`/abc`) → Not Found 화면 | ✅ |
+
+### 로그인과 보호 라우트 (보너스)
+| 번호 | 확인한 동작 | 결과 |
+|---|---|---|
+| 1 | 메뉴에 로그인 버튼 표시 | ✅ |
+| 2 | 로그인하지 않고 게임 등록 → 로그인 페이지로 이동 | ✅ |
+| 3 | 로그인 → 알림 → 원래 가려던 등록 페이지로 돌아감 | ✅ |
+| 4 | 로그인 상태에서 등록 → 수정 → 삭제 | ✅ |
+| 5 | 로그아웃 → 상세 화면에서 수정·삭제 버튼 사라짐 | ✅ |
+
+## 10. Supabase를 고른 이유와 연동하며 어려웠던 점
+
+### 왜 Firebase가 아니라 Supabase인가
+| 비교 | Supabase (선택) | Firebase (Firestore) |
+|---|---|---|
+| 데이터 모양 | 표(테이블). 칸이 정해진 행 | 문서(JSON 모양) 모음 |
+| 이 프로젝트와 맞는 정도 | 보드게임은 이름·장르·인원·시간처럼 **칸이 모두 같아** 표가 자연스러움 | 칸이 자유로운 데이터에 더 유리 |
+| 데이터 규칙 | `CHECK` 조건으로 "최소 ≤ 최대", "장르는 4개 중 하나"를 **DB에서도** 막음 | 보안 규칙(Security Rules) 문법을 따로 익혀야 함 |
+| 데이터 넣기 | SQL Editor에서 게임 88개를 한 번에 넣음 | 콘솔에서 문서를 하나씩 넣거나 스크립트 필요 |
+| 로그인·권한 | Auth와 RLS(행 단위 권한)가 같은 곳에 있음 | Auth와 Rules로 비슷하게 가능 |
+
+### 연동하며 어려웠던 점과 해결
+| 어려웠던 점 | 해결 |
+|---|---|
+| `.env`가 GitHub에 올라가지 않아, 다른 컴퓨터와 Vercel에서는 값이 없음 | Vercel **Environment Variables**에 같은 이름으로 따로 등록. 값이 없으면 `src/lib/supabase.js`가 바로 알려 주게 함 |
+| Vite는 `VITE_`로 시작하는 환경변수만 화면 코드에 넘겨 줌 | 이름을 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`로 정함 |
+| 키가 두 종류(Publishable, Secret)라 헷갈림 | 브라우저에 보이는 코드에는 **Publishable key만** 사용. Secret key는 쓰지 않음 |
+| 화면에서 수정·삭제 버튼만 숨기면, 키를 아는 사람이 직접 요청해 데이터를 바꿀 수 있음 | RLS 규칙을 "읽기는 누구나, 추가·수정·삭제는 로그인한 사용자만"으로 바꿈. 로그인 없이 추가 요청 → 거부(401), 수정·삭제 요청 → 바뀐 행 0개로 확인 |
+| 없는 번호(`/games/9999`)로 상세 요청 시 처리 | `.single()` 대신 `.maybeSingle()`을 써서 "없음"을 오류가 아닌 빈 결과로 받고 Not Found 문구 표시 |
+| 로그인 실패 메시지가 영어(`Invalid login credentials`)로 옴 | 한국어 문구로 바꿔서 표시 |

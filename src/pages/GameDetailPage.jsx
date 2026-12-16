@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useGame } from '../hooks/useGame.js'
+import { useNotification } from '../hooks/useNotification.js'
 import { deleteGame } from '../lib/gamesApi.js'
 import { formatRange } from '../lib/format.js'
 import Button from '../components/Button.jsx'
@@ -16,6 +17,9 @@ function GameDetailPage() {
   // 커스텀 훅: 번호로 게임 하나를 불러옵니다.
   const { game, loading, error, reload } = useGame(id)
 
+  // 전역 알림 띄우기 함수
+  const { notify } = useNotification()
+
   // 삭제 진행 상태와 삭제 실패 문구
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -29,6 +33,7 @@ function GameDetailPage() {
 
     try {
       await deleteGame(game.id)
+      notify(`'${game.name}'을(를) 삭제했습니다.`) // 목록으로 이동한 뒤에도 알림이 보입니다
       navigate('/games') // 성공하면 목록으로 이동 (목록은 새로 불러와서 갱신됩니다)
     } catch {
       setDeleteError('삭제에 실패했습니다. 잠시 후 다시 시도하세요.')

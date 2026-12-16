@@ -1,6 +1,11 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { useNotification } from '../hooks/useNotification.js'
+import Toast from './Toast.jsx'
 
 function Layout() {
+  // 전역 알림: 어느 페이지에서 띄운 알림이든 여기서 보여 줍니다.
+  const { notification, dismiss } = useNotification()
+
   return (
     <div className="layout">
       <div className="wood-bar" />
@@ -23,6 +28,15 @@ function Layout() {
       <main className="main">
         <Outlet />
       </main>
+
+      {notification && (
+        <Toast
+          key={notification.id}
+          message={notification.message}
+          type={notification.type}
+          onClose={dismiss}
+        />
+      )}
     </div>
   )
 }

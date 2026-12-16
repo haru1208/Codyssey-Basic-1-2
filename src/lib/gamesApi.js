@@ -34,6 +34,37 @@ export async function fetchGame(id) {
   return data
 }
 
+// 새 게임을 저장하고, 저장된 게임(새 번호 포함)을 돌려줍니다.
+export async function createGame(game) {
+  const { data, error } = await supabase
+    .from('games')
+    .insert(game)
+    .select(GAME_COLUMNS)
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+// 번호(id)의 게임을 수정하고, 수정된 게임을 돌려줍니다.
+export async function updateGame(id, game) {
+  const { data, error } = await supabase
+    .from('games')
+    .update(game)
+    .eq('id', id)
+    .select(GAME_COLUMNS)
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
 // 번호(id)의 게임을 삭제합니다.
 export async function deleteGame(id) {
   const { error } = await supabase.from('games').delete().eq('id', id)

@@ -18,3 +18,27 @@ export async function fetchGames() {
 
   return data
 }
+
+// 번호(id)로 게임 하나를 가져옵니다. 없는 번호면 null을 돌려줍니다.
+export async function fetchGame(id) {
+  const { data, error } = await supabase
+    .from('games')
+    .select(GAME_COLUMNS)
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+// 번호(id)의 게임을 삭제합니다.
+export async function deleteGame(id) {
+  const { error } = await supabase.from('games').delete().eq('id', id)
+
+  if (error) {
+    throw error
+  }
+}

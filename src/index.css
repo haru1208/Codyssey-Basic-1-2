@@ -369,6 +369,25 @@ p {
   margin-bottom: 18px;
 }
 
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-label {
+  flex-shrink: 0;
+  width: 40px;
+  color: var(--color-sub);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.list-toolbar-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .list-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;

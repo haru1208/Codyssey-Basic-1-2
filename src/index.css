@@ -100,14 +100,12 @@ p {
   white-space: nowrap;
 }
 
+/* 로고 앞 주사위 선 아이콘 */
 .logo-mark {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: var(--color-wood);
-  font-size: 20px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary);
 }
 
 .nav {
@@ -238,6 +236,30 @@ p {
   font-size: 14px;
 }
 
+/* 여러 줄 입력칸 (설명) */
+.field-textarea {
+  min-height: 84px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.field-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.field-count {
+  flex-shrink: 0;
+  color: var(--color-sub);
+  font-size: 14px;
+}
+
+.field-count.is-over {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
 /* 6. 장르 필터 칩 */
 
 .chips {
@@ -247,6 +269,9 @@ p {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 14px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -261,6 +286,16 @@ p {
   background: var(--color-sage);
   color: var(--color-sage-text);
   font-weight: 700;
+}
+
+/* 칩 안의 선 아이콘: 동그라미 없이 장르별 색만 입힘 (색은 8-1의 tone 클래스) */
+.chip-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.chip-icon[class*="tone-"] {
+  background: transparent;
 }
 
 /* 7. 게임 카드 */
@@ -309,10 +344,19 @@ p {
 }
 
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--color-pill);
   font-size: 15px;
+}
+
+.pill-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
 }
 
 .card {
@@ -349,6 +393,13 @@ p {
 .search:focus-within {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(139, 106, 74, 0.15);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-sub);
 }
 
 .search-input {
@@ -438,6 +489,61 @@ p {
   font-size: 15px;
 }
 
+/* 현황 한 줄: 파스텔 동그라미 아이콘 + 글자 */
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+/* 8-1. 파스텔 동그라미 아이콘 (IconBadge) */
+
+.icon-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.icon-badge.size-sm {
+  width: 26px;
+  height: 26px;
+}
+
+.icon-badge.size-sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-badge.size-md {
+  width: 30px;
+  height: 30px;
+}
+
+.icon-badge.size-md svg {
+  width: 17px;
+  height: 17px;
+}
+
+.icon-badge.size-lg {
+  width: 52px;
+  height: 52px;
+}
+
+.icon-badge.size-lg svg {
+  width: 26px;
+  height: 26px;
+}
+
+.tone-wood  { background: #EFE0C6; color: #6E5236; }
+.tone-blue  { background: #E4E9F2; color: #4C5E80; }
+.tone-coral { background: #F6E1D8; color: #9A5440; }
+.tone-sage  { background: #DDE7D6; color: #46583C; }
+.tone-honey { background: #F3E6CC; color: #85642F; }
+.tone-red   { background: #FBEDEA; color: #A84A40; }
+
 /* 9. 안내 화면: 불러오는 중 / 실패 / 데이터 없음 */
 
 .state {
@@ -454,10 +560,8 @@ p {
   color: var(--color-error);
 }
 
-.state-icon {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 22px;
+.state .icon-badge {
+  margin-bottom: 10px;
 }
 
 .state .btn {
@@ -514,6 +618,17 @@ p {
   margin: 0;
 }
 
+/* 게임 설명 */
+.detail-desc {
+  margin: -6px 0 18px;
+  color: var(--color-text);
+  line-height: 1.7;
+}
+
+.detail-desc.is-empty {
+  color: var(--color-sub);
+}
+
 .detail-info {
   display: grid;
   gap: 10px;
@@ -529,7 +644,14 @@ p {
 }
 
 .detail-info dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--color-sub);
+}
+
+.detail-info div {
+  align-items: center;
 }
 
 .detail-info dd {
@@ -688,17 +810,4 @@ p {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* 10. 홈 화면 */
-
-.home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0 28px;
-}
-
-.home-stats {
-  max-width: 320px;
 }

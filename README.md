@@ -16,8 +16,8 @@
 | 이름 검색 | 입력하는 즉시 목록이 바뀜 (띄어쓰기 무시) |
 | 필터 | 장르(전략/파티/협력/가족), 인원(1~5명, 6명 이상), 플레이 시간(30분 이내/30~60분/1시간 이상)을 함께 적용, 필터 초기화 |
 | 내 보드게임 현황 | 전체 개수와 장르별 개수 |
-| 게임 상세 | 주소의 번호(`/games/:id`)로 게임 하나를 불러와 표시 |
-| 게임 등록·수정 | 같은 폼 재사용, 입력값 검사, 칸별 에러 문구, 저장 중 버튼 비활성화, 실패 문구, 실시간 미리보기 카드 |
+| 게임 상세 | 주소의 번호(`/games/:id`)로 게임 하나를 불러와 정보와 **한두 줄 설명** 표시 |
+| 게임 등록·수정 | 같은 폼 재사용, 입력값 검사, 칸별 에러 문구, 저장 중 버튼 비활성화, 실패 문구, 실시간 미리보기 카드, 설명 입력(선택, 글자 수 표시) |
 | 게임 삭제 | 확인 창 → 삭제 중 표시 → 목록으로 이동 |
 | 성공 알림 | 등록·수정·삭제 성공 시 화면 오른쪽 아래 알림(3초 후 자동으로 사라짐) |
 | 로그인 | 보관함 주인만 로그인(회원가입 없음). 손님은 구경만, 로그인하면 등록·수정·삭제 가능. 새로고침해도 로그인 유지 |
@@ -32,6 +32,7 @@
 | 라우팅 | React Router 8 |
 | 백엔드(데이터 저장, 인증) | Supabase (PostgreSQL + Data API + Auth), `@supabase/supabase-js` 2 |
 | 스타일 | 순수 CSS (CSS 변수로 색상 관리) |
+| 아이콘 | lucide-react (선 아이콘) |
 | 코드 검사 | Oxlint |
 | 배포 | Vercel |
 
@@ -96,6 +97,7 @@
 | `genre` | text | `전략`, `파티`, `협력`, `가족` 중 하나 |
 | `min_players`, `max_players` | integer | 1 이상, 최소 ≤ 최대 |
 | `min_time`, `max_time` | integer (분) | 1 이상, 최소 ≤ 최대 |
+| `description` | text | 선택 (비어 있으면 null), 200자 이하 |
 | `created_at` | timestamptz | 자동 기록 |
 
 - RLS(Row Level Security)를 켜 두었습니다.
@@ -111,8 +113,8 @@
 
 | 주소 | 화면 |
 |---|---|
-| `/` | 홈: 소개, 바로가기 버튼, 내 보드게임 현황 |
-| `/games` | 게임 목록: 검색, 장르·인원·시간 필터, 카드 목록, 현황 |
+| `/` | 첫 화면: 바로 게임 목록(`/games`)으로 이동 |
+| `/games` | 게임 목록: 검색, 장르·인원·시간 필터, 카드 목록, 내 보드게임 현황 |
 | `/games/:id` | 게임 상세: 정보, 수정·삭제 |
 | `/games/new` | 게임 등록 🔒 |
 | `/games/:id/edit` | 게임 수정 🔒 |
@@ -127,7 +129,7 @@
 
 ```
 src/
-├─ pages/        라우트 단위 화면 (7개)
+├─ pages/        라우트 단위 화면 (6개)
 ├─ components/   재사용 UI 컴포넌트
 ├─ hooks/        커스텀 훅 (useGames, useGame, useNotification, useAuth)
 ├─ contexts/     전역 상태 (알림, 로그인 사용자 Context)
@@ -137,12 +139,13 @@ src/
 └─ index.css     전체 스타일
 ```
 
-### 재사용 컴포넌트 (15개, 모두 props로 표시나 동작이 달라짐)
+### 재사용 컴포넌트 (17개, 모두 props로 표시나 동작이 달라짐)
 
 | 컴포넌트 | 주요 props |
 |---|---|
 | Button | `variant`(기본/테두리/삭제), `disabled` |
 | Input | `label`, `error` |
+| Textarea | `label`, `maxLength`(글자 수 표시), `error` |
 | Select | `label`, `options`, `error` |
 | Loading | `message` |
 | ErrorState | `message`, `onRetry` |
@@ -156,6 +159,7 @@ src/
 | GameForm | `initialValues`, `submitLabel`, `onSubmit`, `onCancel` |
 | Toast | `message`, `type`, `onClose` |
 | ProtectedRoute | `children` (로그인했을 때만 보여 줄 페이지) |
+| IconBadge | `icon`(아이콘), `tone`(동그라미 색), `size`(크기) |
 
 공통 레이아웃 `Layout`은 props 없이 모든 페이지를 감쌉니다.
 
@@ -163,10 +167,10 @@ src/
 
 | 요구사항 | 구현 위치 |
 |---|---|
-| 라우트 5개 이상, 목록·상세, Not Found | `src/App.jsx` (7개) |
+| 라우트 5개 이상, 목록·상세, Not Found | `src/App.jsx` (7개: `/`는 목록으로 이동) |
 | 메뉴 링크, 공통 레이아웃 | `src/components/Layout.jsx` |
 | pages / components / hooks·lib 분리 | `src/` 폴더 구조 |
-| 재사용 컴포넌트 8개 이상 | `src/components/` (15개) |
+| 재사용 컴포넌트 8개 이상 | `src/components/` (17개) |
 | 로딩·오류·빈 상태 통일 | `Loading`, `ErrorState`, `EmptyState`를 모든 데이터 화면에서 사용 |
 | 커스텀 훅으로 데이터 조회 분리 | `src/hooks/useGames.js`, `src/hooks/useGame.js` |
 | 폼 controlled input | `src/components/GameForm.jsx` |

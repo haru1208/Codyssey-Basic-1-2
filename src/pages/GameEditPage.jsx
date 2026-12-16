@@ -16,6 +16,7 @@ function toFormValues(game) {
     max_players: String(game.max_players),
     min_time: String(game.min_time),
     max_time: String(game.max_time),
+    description: game.description ?? '', // 설명이 없으면(null) 빈칸으로
   }
 }
 

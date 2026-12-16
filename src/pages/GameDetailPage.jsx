@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { Clock, Users } from 'lucide-react'
 import { useGame } from '../hooks/useGame.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useNotification } from '../hooks/useNotification.js'
@@ -9,6 +10,7 @@ import Button from '../components/Button.jsx'
 import Loading from '../components/Loading.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import IconBadge from '../components/IconBadge.jsx'
 
 function GameDetailPage() {
   // 주소 /games/:id 의 id 값 (예: /games/3 → '3')
@@ -62,13 +64,24 @@ function GameDetailPage() {
           <span className="genre-tag">{game.genre}</span>
         </div>
 
+        {/* 게임 설명: 비어 있으면 안내 문구를 흐리게 보여 줍니다 */}
+        <p className={game.description ? 'detail-desc' : 'detail-desc is-empty'}>
+          {game.description || '아직 설명이 없습니다.'}
+        </p>
+
         <dl className="detail-info">
           <div>
-            <dt>👥 플레이 인원</dt>
+            <dt>
+              <IconBadge icon={Users} tone="wood" size="sm" />
+              플레이 인원
+            </dt>
             <dd>{formatRange(game.min_players, game.max_players, '명')}</dd>
           </div>
           <div>
-            <dt>⏱ 플레이 시간</dt>
+            <dt>
+              <IconBadge icon={Clock} tone="wood" size="sm" />
+              플레이 시간
+            </dt>
             <dd>{formatRange(game.min_time, game.max_time, '분')}</dd>
           </div>
         </dl>

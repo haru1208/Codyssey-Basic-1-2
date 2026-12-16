@@ -6,6 +6,7 @@ import { GENRES } from './constants.js'
 
 const MAX_PLAYERS = 99
 const MAX_TIME = 999
+export const MAX_DESCRIPTION = 200 // 설명 최대 글자 수 (Supabase 표의 규칙과 같음)
 
 // 숫자 칸 하나를 검사합니다. 문제가 없으면 빈 문자열을 돌려줍니다.
 function checkNumber(value, label, max) {
@@ -59,6 +60,11 @@ export function validateGame(values) {
     errors.max_time = '최대 시간은 최소 시간보다 짧을 수 없습니다.'
   }
 
+  // 설명: 선택 입력 (비워도 됨), 200자 이하
+  if (values.description.trim().length > MAX_DESCRIPTION) {
+    errors.description = `설명은 ${MAX_DESCRIPTION}자 이하로 입력해 주세요.`
+  }
+
   return errors
 }
 
@@ -71,5 +77,6 @@ export function toGamePayload(values) {
     max_players: Number(values.max_players),
     min_time: Number(values.min_time),
     max_time: Number(values.max_time),
+    description: values.description.trim() || null, // 비어 있으면 '설명 없음(null)'으로 저장
   }
 }

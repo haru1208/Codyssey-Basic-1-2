@@ -11,6 +11,7 @@ const EMPTY_GAME = {
   max_players: '',
   min_time: '',
   max_time: '',
+  description: '',
 }
 
 function GameNewPage() {

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { GENRES } from '../lib/constants.js'
-import { toGamePayload, validateGame } from '../lib/validateGame.js'
+import { MAX_DESCRIPTION, toGamePayload, validateGame } from '../lib/validateGame.js'
 import Input from './Input.jsx'
 import Select from './Select.jsx'
+import Textarea from './Textarea.jsx'
 import Button from './Button.jsx'
 import GameCard from './GameCard.jsx'
 
@@ -130,6 +131,16 @@ function GameForm({ initialValues, submitLabel, onSubmit, onCancel }) {
             error={errors.max_time}
           />
         </div>
+
+        <Textarea
+          id="description"
+          label="설명 (선택)"
+          value={values.description}
+          onChange={handleChange}
+          placeholder="어떤 게임인지 한두 줄로 적어 주세요."
+          maxLength={MAX_DESCRIPTION}
+          error={errors.description}
+        />
 
         <div className="form-actions">
           <Button type="submit" disabled={submitting}>

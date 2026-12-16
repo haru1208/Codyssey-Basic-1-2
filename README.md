@@ -4,6 +4,7 @@
 보드게임 한 종류의 데이터를 Supabase에 저장하고 **등록·조회·수정·삭제(CRUD)** 할 수 있습니다.
 
 - **배포 주소**: https://board-game-cabinet.vercel.app/
+- **배포 환경 동작 확인**: 배포 주소에서 목록·상세·등록·수정·삭제를 직접 확인한 기록은 [9. 배포 환경 동작 확인](#9-배포-환경-동작-확인), 화면 캡처는 [11. 화면 미리보기](#11-화면-미리보기)에 있습니다.
 - **GitHub 저장소**: https://github.com/haru1208/Codyssey-Basic-1-2
 
 ---
@@ -177,7 +178,7 @@ src/
 | 필수값 검증, 에러 문구, 제출 중 표시, 실패 표시 | `src/lib/validateGame.js`, `GameForm.jsx` |
 | Supabase 원격 데이터 CRUD | `src/lib/gamesApi.js` |
 | 상태 변경 → 렌더링 변화 3곳 이상 | ① 검색어 입력 → 목록 변경 ② 장르·인원·시간 필터 → 목록 변경 ③ 폼 입력 → 미리보기 카드 변경 ④ 저장·삭제 성공 → 알림 표시 ⑤ 제출 중 → 버튼 "저장 중..." |
-| 배포 (Vercel) + 환경변수 등록 | https://board-game-cabinet.vercel.app/ |
+| 배포 (Vercel) + 환경변수 등록 | https://board-game-cabinet.vercel.app/ (배포 환경 CRUD 확인 기록: [9번 항목](#9-배포-환경-동작-확인), 캡처: [11번 항목](#11-화면-미리보기)) |
 
 ### 보너스 과제
 

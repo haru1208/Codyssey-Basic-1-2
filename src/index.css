@@ -1,111 +1,379 @@
+/* =========================================
+   Board Game Cabinet
+   디자인: 메이플 & 바닐라 (편안한 톤)
+   모든 글자색은 배경과 명암 대비 4.5 이상
+========================================= */
+
+/* 1. 색상, 글씨, 모양 변수 */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --color-bg: #F7F1E6;          /* 바닐라 크림 배경 */
+  --color-surface: #FFFDF9;     /* 헤더, 카드, 상자 */
+  --color-wood: #E3CDA9;        /* 메이플 나무색 */
+  --color-wood-light: #EFE0C6;
+  --color-chip: #FBF6EC;        /* 필터 칩 배경 */
+  --color-pill: #F1EADF;        /* 카드 안 정보 알약 */
+  --color-sage: #C9D5BF;        /* 선택된 필터, 장르 태그 */
+  --color-sage-text: #46583C;
+  --color-text: #3B3128;        /* 본문 글자 */
+  --color-sub: #756858;         /* 흐린 설명 글자 */
+  --color-primary: #8B6A4A;     /* 버튼, 강조 */
+  --color-primary-dark: #6E5236;
+  --color-border: #E8DECF;
+  --color-error: #A84A40;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --font-main: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 16px rgba(92, 70, 44, 0.08);
+  --content-width: 1100px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* 2. 기본 초기화 */
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.3;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* 3. 공통 레이아웃: 나무 띠, 헤더, 메뉴 */
+
+.wood-bar {
+  height: 12px;
+  background: linear-gradient(90deg, var(--color-wood), var(--color-wood-light), var(--color-wood));
 }
 
-code {
+.header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--color-wood);
+  font-size: 20px;
+}
+
+.nav {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+}
+
+.nav a {
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-sub);
+  font-size: 16px;
+}
+
+.nav a:hover {
+  color: var(--color-text);
+}
+
+/* NavLink는 지금 보고 있는 메뉴에 active 이름표를 자동으로 붙입니다 */
+.nav a.active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.main h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.main section > p {
+  margin-bottom: 12px;
+  color: var(--color-sub);
+}
+
+.main section > a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 4. 버튼 */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--color-primary-dark);
+}
+
+.btn-outline {
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+}
+
+.btn-outline:hover {
+  background: var(--color-chip);
+}
+
+.btn-danger {
+  border-color: var(--color-error);
+  background: var(--color-surface);
+  color: var(--color-error);
+}
+
+.btn-danger:hover {
+  background: #FBEDEA;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 5. 입력칸, 선택칸, 에러 문구 */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(139, 106, 74, 0.15);
+}
+
+.field-input.is-invalid {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+/* 6. 장르 필터 칩 */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-chip);
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chip.active {
+  border-color: var(--color-sage);
+  background: var(--color-sage);
+  color: var(--color-sage-text);
+  font-weight: 700;
+}
+
+/* 7. 게임 카드 */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: block;
+  padding: 16px 16px 12px;
+  border: 1px solid #F1E9DC;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 19px;
+}
+
+.genre-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-sage);
+  color: var(--color-sage-text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-pill);
   font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+}
+
+/* 8. 오른쪽 상자 (내 보드게임 현황, 알림) */
+
+.box {
+  padding: 14px 16px;
+  border: 1px solid #F1E9DC;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.box-title {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.box p {
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+/* 9. 안내 화면: 불러오는 중 / 실패 / 데이터 없음 */
+
+.state {
+  padding: 32px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-sub);
+  font-size: 15px;
+  text-align: center;
+}
+
+.state-error {
+  color: var(--color-error);
+}
+
+.state-icon {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+
+.state .btn {
+  margin-top: 12px;
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 10px;
+  border: 3px solid var(--color-pill);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

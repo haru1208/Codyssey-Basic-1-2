@@ -377,3 +377,39 @@ p {
     transform: rotate(360deg);
   }
 }
+
+/* 임시: 홈 화면 부품 미리보기 (5단계에서 삭제) */
+
+.preview {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px dashed var(--color-wood);
+  border-radius: var(--radius-lg);
+}
+
+.preview-title {
+  margin-bottom: 4px;
+  font-size: 19px;
+}
+
+.preview-label {
+  margin: 20px 0 10px;
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview-form {
+  max-width: 420px;
+}
+
+.preview-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}

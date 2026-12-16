@@ -1,16 +1,173 @@
-# React + Vite
+# 🎲 Board Game Cabinet
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+우리 집 보드게임을 등록하고, 찾아보고, 정리하는 **React SPA 보관함**입니다.
+보드게임 한 종류의 데이터를 Supabase에 저장하고 **등록·조회·수정·삭제(CRUD)** 할 수 있습니다.
 
-Currently, two official plugins are available:
+- **배포 주소**: https://board-game-cabinet.vercel.app/
+- **GitHub 저장소**: https://github.com/haru1208/Codyssey-Basic-1-2
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 1. 주요 기능
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 기능 | 설명 |
+|---|---|
+| 게임 목록 | 카드 형식으로 전체 게임 표시, 이름순 정렬 |
+| 이름 검색 | 입력하는 즉시 목록이 바뀜 (띄어쓰기 무시) |
+| 필터 | 장르(전략/파티/협력/가족), 인원(1~5명, 6명 이상), 플레이 시간(30분 이내/30~60분/1시간 이상)을 함께 적용, 필터 초기화 |
+| 내 보드게임 현황 | 전체 개수와 장르별 개수 |
+| 게임 상세 | 주소의 번호(`/games/:id`)로 게임 하나를 불러와 표시 |
+| 게임 등록·수정 | 같은 폼 재사용, 입력값 검사, 칸별 에러 문구, 저장 중 버튼 비활성화, 실패 문구, 실시간 미리보기 카드 |
+| 게임 삭제 | 확인 창 → 삭제 중 표시 → 목록으로 이동 |
+| 성공 알림 | 등록·수정·삭제 성공 시 화면 오른쪽 아래 알림(3초 후 자동으로 사라짐) |
+| 로딩·오류·빈 상태 | 모든 데이터 화면에서 같은 컴포넌트로 표시, 오류 시 "다시 시도" 버튼 |
 
-## Expanding the Oxlint configuration
+## 2. 기술 스택
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| 구분 | 사용 기술 |
+|---|---|
+| UI 라이브러리 | React 19 (JavaScript) |
+| 빌드 도구 | Vite 8 |
+| 라우팅 | React Router 8 |
+| 백엔드(데이터 저장) | Supabase (PostgreSQL + Data API), `@supabase/supabase-js` 2 |
+| 스타일 | 순수 CSS (CSS 변수로 색상 관리) |
+| 코드 검사 | Oxlint |
+| 배포 | Vercel |
+
+## 3. 로컬에서 실행하기
+
+### 준비물
+- **Node.js 20.19 이상 또는 22.12 이상** (Vite 8 요구 사항)
+- Git
+- Supabase 프로젝트 (아래 [5. Supabase 테이블 구조](#5-supabase-테이블-구조) 참고)
+
+### 실행 순서 (PowerShell 기준)
+
+1. 저장소 내려받기
+   ```powershell
+   git clone https://github.com/haru1208/Codyssey-Basic-1-2.git
+   cd Codyssey-Basic-1-2
+   ```
+
+2. 필요한 패키지 설치
+   ```powershell
+   npm install
+   ```
+
+3. 환경변수 파일 만들기: `.env.example`을 복사해 `.env`를 만든 뒤 값을 채웁니다.
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+4. 개발 서버 실행 후 브라우저에서 `http://localhost:5173/` 접속
+   ```powershell
+   npm run dev
+   ```
+
+### 그 밖의 명령어
+
+| 명령어 | 하는 일 |
+|---|---|
+| `npm run build` | 배포용 파일을 `dist` 폴더에 만듭니다 |
+| `npm run preview` | 만든 배포용 파일을 내 컴퓨터에서 미리 봅니다 |
+| `npm run lint` | 코드 검사(Oxlint)를 합니다 |
+
+## 4. 환경변수
+
+| 이름 | 값 |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase 프로젝트 주소 (`https://...supabase.co`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase **Publishable key** (`sb_publishable_...`) |
+
+- 값은 Supabase 대시보드의 **Connect** 버튼(Framework: React, Vite) 또는 **Project Settings → API Keys**에서 확인합니다.
+- `.env`는 `.gitignore`에 들어 있어 **GitHub에 올라가지 않습니다.** Secret key(`sb_secret_...`)는 절대 사용하지 않습니다.
+- Vercel 배포 시에는 Vercel 프로젝트의 **Environment Variables**에 같은 이름으로 등록합니다.
+- 값이 비어 있으면 `src/lib/supabase.js`가 "Supabase 설정이 없습니다" 오류를 바로 보여 줍니다.
+
+## 5. Supabase 테이블 구조
+
+`games` 테이블 하나를 사용합니다. (Supabase **SQL Editor**에서 생성)
+
+| 칸 | 형식 | 규칙 |
+|---|---|---|
+| `id` | bigint | 자동 증가, 기본 키 |
+| `name` | text | 필수, 빈 글자 불가 |
+| `genre` | text | `전략`, `파티`, `협력`, `가족` 중 하나 |
+| `min_players`, `max_players` | integer | 1 이상, 최소 ≤ 최대 |
+| `min_time`, `max_time` | integer (분) | 1 이상, 최소 ≤ 최대 |
+| `created_at` | timestamptz | 자동 기록 |
+
+- RLS(Row Level Security)를 켜 두었고, 지금은 누구나 읽기·추가·수정·삭제할 수 있는 정책 4개를 두었습니다.
+
+## 6. 화면(라우트) 구성
+
+| 주소 | 화면 |
+|---|---|
+| `/` | 홈: 소개, 바로가기 버튼, 내 보드게임 현황 |
+| `/games` | 게임 목록: 검색, 장르·인원·시간 필터, 카드 목록, 현황 |
+| `/games/:id` | 게임 상세: 정보, 수정·삭제 |
+| `/games/new` | 게임 등록 |
+| `/games/:id/edit` | 게임 수정 |
+| `*` | Not Found: 잘못된 주소 |
+
+모든 화면은 공통 레이아웃(헤더, 메뉴, 알림)을 사용합니다.
+배포 환경에서 상세 주소로 바로 접속하거나 새로고침해도 열리도록 `vercel.json`에서 모든 주소를 `index.html`로 보냅니다.
+
+## 7. 폴더 구조
+
+```
+src/
+├─ pages/        라우트 단위 화면 (6개)
+├─ components/   재사용 UI 컴포넌트
+├─ hooks/        커스텀 훅 (useGames, useGame, useNotification)
+├─ contexts/     전역 상태 (알림 Context)
+├─ lib/          Supabase 연결, 데이터 요청 함수, 입력값 검사, 상수
+├─ App.jsx       라우트 연결표
+├─ main.jsx      앱 시작점 (BrowserRouter, 알림 Provider)
+└─ index.css     전체 스타일
+```
+
+### 재사용 컴포넌트 (14개, 모두 props로 표시나 동작이 달라짐)
+
+| 컴포넌트 | 주요 props |
+|---|---|
+| Button | `variant`(기본/테두리/삭제), `disabled` |
+| Input | `label`, `error` |
+| Select | `label`, `options`, `error` |
+| Loading | `message` |
+| ErrorState | `message`, `onRetry` |
+| EmptyState | `message` |
+| GameCard | `game`, `preview` |
+| GameList | `games` |
+| FilterChips | `label`, `options`, `selected`, `onChange` |
+| GenreFilter | `selected`, `onChange` |
+| SearchBar | `value`, `onChange` |
+| GameStats | `games` |
+| GameForm | `initialValues`, `submitLabel`, `onSubmit`, `onCancel` |
+| Toast | `message`, `type`, `onClose` |
+
+공통 레이아웃 `Layout`은 props 없이 모든 페이지를 감쌉니다.
+
+## 8. 미션 요구사항 확인
+
+| 요구사항 | 구현 위치 |
+|---|---|
+| 라우트 5개 이상, 목록·상세, Not Found | `src/App.jsx` (6개) |
+| 메뉴 링크, 공통 레이아웃 | `src/components/Layout.jsx` |
+| pages / components / hooks·lib 분리 | `src/` 폴더 구조 |
+| 재사용 컴포넌트 8개 이상 | `src/components/` (14개) |
+| 로딩·오류·빈 상태 통일 | `Loading`, `ErrorState`, `EmptyState`를 모든 데이터 화면에서 사용 |
+| 커스텀 훅으로 데이터 조회 분리 | `src/hooks/useGames.js`, `src/hooks/useGame.js` |
+| 폼 controlled input | `src/components/GameForm.jsx` |
+| 필수값 검증, 에러 문구, 제출 중 표시, 실패 표시 | `src/lib/validateGame.js`, `GameForm.jsx` |
+| Supabase 원격 데이터 CRUD | `src/lib/gamesApi.js` |
+| 상태 변경 → 렌더링 변화 3곳 이상 | ① 검색어 입력 → 목록 변경 ② 장르·인원·시간 필터 → 목록 변경 ③ 폼 입력 → 미리보기 카드 변경 ④ 저장·삭제 성공 → 알림 표시 ⑤ 제출 중 → 버튼 "저장 중..." |
+| 배포 (Vercel) + 환경변수 등록 | https://board-game-cabinet.vercel.app/ |
+
+### 보너스 과제
+
+| 과제 | 상태 | 구현 위치 |
+|---|---|---|
+| 전역 상태 (Context) | ✅ 알림 | `src/contexts/`, `src/hooks/useNotification.js` |
+| 메모이제이션 | ✅ `useMemo`(목록 필터링, Context 값), `useCallback`(알림 함수) | `GameListPage.jsx`, `NotificationProvider.jsx` |
+| 인증 + 보호 라우트 | 진행 예정 | |

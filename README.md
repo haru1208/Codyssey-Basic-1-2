@@ -20,6 +20,7 @@
 | 게임 등록·수정 | 같은 폼 재사용, 입력값 검사, 칸별 에러 문구, 저장 중 버튼 비활성화, 실패 문구, 실시간 미리보기 카드 |
 | 게임 삭제 | 확인 창 → 삭제 중 표시 → 목록으로 이동 |
 | 성공 알림 | 등록·수정·삭제 성공 시 화면 오른쪽 아래 알림(3초 후 자동으로 사라짐) |
+| 로그인 | 보관함 주인만 로그인(회원가입 없음). 손님은 구경만, 로그인하면 등록·수정·삭제 가능. 새로고침해도 로그인 유지 |
 | 로딩·오류·빈 상태 | 모든 데이터 화면에서 같은 컴포넌트로 표시, 오류 시 "다시 시도" 버튼 |
 
 ## 2. 기술 스택
@@ -29,7 +30,7 @@
 | UI 라이브러리 | React 19 (JavaScript) |
 | 빌드 도구 | Vite 8 |
 | 라우팅 | React Router 8 |
-| 백엔드(데이터 저장) | Supabase (PostgreSQL + Data API), `@supabase/supabase-js` 2 |
+| 백엔드(데이터 저장, 인증) | Supabase (PostgreSQL + Data API + Auth), `@supabase/supabase-js` 2 |
 | 스타일 | 순수 CSS (CSS 변수로 색상 관리) |
 | 코드 검사 | Oxlint |
 | 배포 | Vercel |
@@ -97,7 +98,14 @@
 | `min_time`, `max_time` | integer (분) | 1 이상, 최소 ≤ 최대 |
 | `created_at` | timestamptz | 자동 기록 |
 
-- RLS(Row Level Security)를 켜 두었고, 지금은 누구나 읽기·추가·수정·삭제할 수 있는 정책 4개를 두었습니다.
+- RLS(Row Level Security)를 켜 두었습니다.
+
+| 작업 | 허용 대상 |
+|---|---|
+| 읽기 (select) | 누구나 (`anon`, `authenticated`) |
+| 추가·수정·삭제 (insert, update, delete) | 로그인한 사용자만 (`authenticated`) |
+
+- 로그인 계정은 Supabase 대시보드 **Authentication → Users → Add user**(Auto Confirm User 체크)에서 만듭니다. 사이트에는 회원가입 화면이 없습니다.
 
 ## 6. 화면(라우트) 구성
 
@@ -106,28 +114,30 @@
 | `/` | 홈: 소개, 바로가기 버튼, 내 보드게임 현황 |
 | `/games` | 게임 목록: 검색, 장르·인원·시간 필터, 카드 목록, 현황 |
 | `/games/:id` | 게임 상세: 정보, 수정·삭제 |
-| `/games/new` | 게임 등록 |
-| `/games/:id/edit` | 게임 수정 |
+| `/games/new` | 게임 등록 🔒 |
+| `/games/:id/edit` | 게임 수정 🔒 |
+| `/login` | 로그인 |
 | `*` | Not Found: 잘못된 주소 |
 
-모든 화면은 공통 레이아웃(헤더, 메뉴, 알림)을 사용합니다.
+🔒 표시는 **보호 라우트**입니다. 로그인하지 않고 들어가면 로그인 페이지로 이동하고, 로그인하면 원래 가려던 주소로 돌아옵니다.
+모든 화면은 공통 레이아웃(헤더, 메뉴, 로그인·로그아웃, 알림)을 사용합니다.
 배포 환경에서 상세 주소로 바로 접속하거나 새로고침해도 열리도록 `vercel.json`에서 모든 주소를 `index.html`로 보냅니다.
 
 ## 7. 폴더 구조
 
 ```
 src/
-├─ pages/        라우트 단위 화면 (6개)
+├─ pages/        라우트 단위 화면 (7개)
 ├─ components/   재사용 UI 컴포넌트
-├─ hooks/        커스텀 훅 (useGames, useGame, useNotification)
-├─ contexts/     전역 상태 (알림 Context)
+├─ hooks/        커스텀 훅 (useGames, useGame, useNotification, useAuth)
+├─ contexts/     전역 상태 (알림, 로그인 사용자 Context)
 ├─ lib/          Supabase 연결, 데이터 요청 함수, 입력값 검사, 상수
 ├─ App.jsx       라우트 연결표
 ├─ main.jsx      앱 시작점 (BrowserRouter, 알림 Provider)
 └─ index.css     전체 스타일
 ```
 
-### 재사용 컴포넌트 (14개, 모두 props로 표시나 동작이 달라짐)
+### 재사용 컴포넌트 (15개, 모두 props로 표시나 동작이 달라짐)
 
 | 컴포넌트 | 주요 props |
 |---|---|
@@ -145,6 +155,7 @@ src/
 | GameStats | `games` |
 | GameForm | `initialValues`, `submitLabel`, `onSubmit`, `onCancel` |
 | Toast | `message`, `type`, `onClose` |
+| ProtectedRoute | `children` (로그인했을 때만 보여 줄 페이지) |
 
 공통 레이아웃 `Layout`은 props 없이 모든 페이지를 감쌉니다.
 
@@ -152,10 +163,10 @@ src/
 
 | 요구사항 | 구현 위치 |
 |---|---|
-| 라우트 5개 이상, 목록·상세, Not Found | `src/App.jsx` (6개) |
+| 라우트 5개 이상, 목록·상세, Not Found | `src/App.jsx` (7개) |
 | 메뉴 링크, 공통 레이아웃 | `src/components/Layout.jsx` |
 | pages / components / hooks·lib 분리 | `src/` 폴더 구조 |
-| 재사용 컴포넌트 8개 이상 | `src/components/` (14개) |
+| 재사용 컴포넌트 8개 이상 | `src/components/` (15개) |
 | 로딩·오류·빈 상태 통일 | `Loading`, `ErrorState`, `EmptyState`를 모든 데이터 화면에서 사용 |
 | 커스텀 훅으로 데이터 조회 분리 | `src/hooks/useGames.js`, `src/hooks/useGame.js` |
 | 폼 controlled input | `src/components/GameForm.jsx` |
@@ -168,6 +179,6 @@ src/
 
 | 과제 | 상태 | 구현 위치 |
 |---|---|---|
-| 전역 상태 (Context) | ✅ 알림 | `src/contexts/`, `src/hooks/useNotification.js` |
-| 메모이제이션 | ✅ `useMemo`(목록 필터링, Context 값), `useCallback`(알림 함수) | `GameListPage.jsx`, `NotificationProvider.jsx` |
-| 인증 + 보호 라우트 | 진행 예정 | |
+| 전역 상태 (Context) | ✅ 알림, 로그인 사용자 | `src/contexts/`, `src/hooks/useNotification.js`, `src/hooks/useAuth.js` |
+| 메모이제이션 | ✅ `useMemo`(목록 필터링, Context 값), `useCallback`(알림·로그인 함수) | `GameListPage.jsx`, `NotificationProvider.jsx`, `AuthProvider.jsx` |
+| 인증 + 보호 라우트 | ✅ Supabase Auth 이메일 로그인, 등록·수정 페이지 보호, 손님에게 수정·삭제 버튼 숨김, RLS로 쓰기 권한 제한 | `src/pages/LoginPage.jsx`, `src/components/ProtectedRoute.jsx`, `src/App.jsx` |

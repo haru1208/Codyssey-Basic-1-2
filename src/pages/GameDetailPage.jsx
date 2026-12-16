@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useGame } from '../hooks/useGame.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { useNotification } from '../hooks/useNotification.js'
 import { deleteGame } from '../lib/gamesApi.js'
 import { formatRange } from '../lib/format.js'
@@ -17,7 +18,8 @@ function GameDetailPage() {
   // 커스텀 훅: 번호로 게임 하나를 불러옵니다.
   const { game, loading, error, reload } = useGame(id)
 
-  // 전역 알림 띄우기 함수
+  // 전역 상태: 로그인 사용자(수정·삭제 버튼은 로그인했을 때만 보여 줌), 알림 띄우기 함수
+  const { user } = useAuth()
   const { notify } = useNotification()
 
   // 삭제 진행 상태와 삭제 실패 문구
@@ -77,14 +79,20 @@ function GameDetailPage() {
           </p>
         )}
 
-        <div className="detail-actions">
-          <Link to={`/games/${game.id}/edit`} className="btn btn-outline">
-            수정
-          </Link>
-          <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-            {deleting ? '삭제 중...' : '삭제'}
-          </Button>
-        </div>
+        {user ? (
+          <div className="detail-actions">
+            <Link to={`/games/${game.id}/edit`} className="btn btn-outline">
+              수정
+            </Link>
+            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+              {deleting ? '삭제 중...' : '삭제'}
+            </Button>
+          </div>
+        ) : (
+          <p className="detail-note">
+            수정·삭제는 <Link to="/login" state={{ from: `/games/${game.id}` }}>로그인</Link> 후 할 수 있습니다.
+          </p>
+        )}
       </div>
     )
   }

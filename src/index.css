@@ -542,6 +542,38 @@ p {
   gap: 10px;
 }
 
+.detail-note {
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+.detail-note a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* 14. 로그인 */
+
+.login-panel {
+  max-width: 420px;
+}
+
+/* 메뉴 안의 로그아웃 버튼: 링크와 같은 모양 */
+.nav-button {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-sub);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  color: var(--color-text);
+}
+
 .alert-error {
   margin-bottom: 14px;
   padding: 10px 14px;

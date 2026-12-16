@@ -1,10 +1,26 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useAuth } from '../hooks/useAuth.js'
 import { useNotification } from '../hooks/useNotification.js'
 import Toast from './Toast.jsx'
 
 function Layout() {
-  // 전역 알림: 어느 페이지에서 띄운 알림이든 여기서 보여 줍니다.
-  const { notification, dismiss } = useNotification()
+  const navigate = useNavigate()
+
+  // 전역 상태 1: 로그인 사용자
+  const { user, signOut } = useAuth()
+
+  // 전역 상태 2: 알림. 어느 페이지에서 띄운 알림이든 여기서 보여 줍니다.
+  const { notification, notify, dismiss } = useNotification()
+
+  async function handleLogout() {
+    try {
+      await signOut()
+      notify('로그아웃했습니다.')
+      navigate('/')
+    } catch {
+      notify('로그아웃에 실패했습니다. 잠시 후 다시 시도하세요.', 'error')
+    }
+  }
 
   return (
     <div className="layout">
@@ -21,6 +37,13 @@ function Layout() {
             <NavLink to="/" end>홈</NavLink>
             <NavLink to="/games" end>게임 목록</NavLink>
             <NavLink to="/games/new">게임 등록</NavLink>
+            {user ? (
+              <button type="button" className="nav-button" onClick={handleLogout}>
+                로그아웃
+              </button>
+            ) : (
+              <NavLink to="/login">로그인</NavLink>
+            )}
           </nav>
         </div>
       </header>

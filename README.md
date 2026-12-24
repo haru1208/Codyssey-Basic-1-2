@@ -192,7 +192,7 @@ src/
 
 ## 9. 배포 환경 동작 확인
 
-배포 주소(https://board-game-cabinet.vercel.app/)에서 직접 확인한 결과입니다. (2026-12-16)
+[배포 주소](https://board-game-cabinet.vercel.app/)에서 직접 확인한 결과입니다. (2026-12-16)
 
 ### 9-1. CRUD와 라우팅
 | 번호 | 확인한 동작 | 결과 |
